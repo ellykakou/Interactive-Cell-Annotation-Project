@@ -1,0 +1,42 @@
+{
+  "name": "cell-annotator",
+  "productName": "Cell Annotator",
+  "version": "1.0.0",
+  "description": "Desktop shell for the Cell Annotator application",
+  "author": "SOFT3888 Team",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build-frontend": "npm run build --prefix ../frontend",
+    "build-backend": "cd ../backend && pyinstaller --clean app.spec",
+    "stage-backend": "node ./scripts/stage-backend.js",
+    "prepare-icons": "electron-icon-builder --input=icon.png --output=build --flatten",
+    "prepare-packaging": "npm run build-frontend && npm run build-backend && npm run stage-backend && npm run prepare-icons",
+    "dist:mac": "npm run prepare-packaging && electron-builder --mac dmg",
+    "dist:win": "npm run prepare-packaging && electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^31.0.0",
+    "electron-builder": "^24.0.0",
+    "electron-icon-builder": "^2.0.1"
+  },
+  "build": {
+    "appId": "com.soft3888.cellannotator",
+    "directories": {
+      "output": "../../release",
+      "buildResources": "build"
+    },
+    "mac": {
+      "target": "dmg",
+      "icon": "build/icon.icns"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "build/icons/icon.ico"
+    },
+    "files": ["package.json", "main.js"],
+    "extraResources": [
+      { "from": "backend/", "to": "backend", "filter": ["**/*"] }
+    ]
+  }
+}
